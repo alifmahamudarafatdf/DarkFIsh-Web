@@ -1,0 +1,86 @@
+
+
+/* Day-1 */
+ /* CSS syntax,CSS selector, CSS Comments & CSS color👇👇 */
+/* h1{
+    color: rebeccapurple;
+    padding: 22px;
+    font-size: 100px;
+}
+p{
+    font-size: 25px;
+    color: yellow;
+}
+div{
+    color: blue;
+    padding: 2px;
+    margin: 2px;
+    border: 2px solid;
+    background-color: aqua;
+    border-color: gray;
+    width: 100px;
+    height: 70px;
+}
+.paragraph{
+    color: whitesmoke;
+text-align: center;
+} */
+/* End🔚 */
+
+
+/* Day-2 */
+
+body{
+    background-color: #181818;
+    background-attachment: fixed;
+}
+/* div{ */
+    /* background-color: palegreen; */
+    /* background-image: url(download.png);
+    background-repeat: no-repeat;
+    background-size: 140px 80px;
+    background-repeat: no-repeat;
+    background-position: top;
+    background-position: center;
+    border-radius: 10px; */
+    
+    /* shorthand */
+    /* background: pink url(download.png) no-repeat center; */
+/* } */
+
+/* border */
+/* h2{
+    border-style:groove;
+    border-radius: 10px;
+    text-align: center;
+    border-width: 20px;
+    border-color: aqua;
+
+    shorthand
+    border: 4px gold groove ;
+    border-left: 5px solid ;
+    border-color: greenyellow;
+
+} */
+/* margin & padding */
+
+*{
+    padding: 0%;
+    margin: 0%;
+}
+div{
+    background-color: rebeccapurple;
+    width: 300px;
+    height: 300px;
+    margin-top: 40px;
+    color: white;
+    font-family: sans-serif;
+    text-spacing-trim: trim-start;    padding: 15px;
+    width: 20%;
+    float: left;
+    border: 5px solid greenyellow;
+    margin: 2%; 
+}
+.ar{
+    text-align: center;;
+}

@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DarkFish Pro | Ultimate Gen Z</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800&display=swap');
+        
+        :root {
+            --primary: #00ffa3;
+            --bg: #0b0d11;
+            --glass: rgba(255, 255, 255, 0.03);
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg);
+            color: #ffffff;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .glass-panel {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* সেন্ট্রাল নোটিফিকেশন CSS */
+        #central-noti {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.5);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 999;
+        }
+        #central-noti.show {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .btn-neon {
+            background: var(--primary);
+            color: black;
+            transition: all 0.3s;
+            box-shadow: 0 0 15px rgba(0, 255, 163, 0.2);
+        }
+        .btn-neon:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 25px rgba(0, 255, 163, 0.4);
+        }
+
+        .icon-btn {
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            background: rgba(255,255,255,0.05);
+            transition: 0.3s;
+        }
+        .icon-btn:hover {
+            background: var(--primary);
+            color: black;
+            transform: rotate(8deg) scale(1.1);
+        }
+
+        /* মেসেজ বাবল */
+        .bubble-me {
+            background: linear-gradient(135deg, #00ffa3, #00d1ff);
+            color: black;
+            border-radius: 18px 18px 2px 18px;
+            padding: 12px 18px;
+            font-weight: 600;
+        }
+
+        .bubble-you {
+            background: #1c2026;
+            border-radius: 18px 18px 18px 2px;
+            padding: 12px 18px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="auth-screen" class="fixed inset-0 z-[100] bg-[#0b0d11] flex items-center justify-center p-4">
+        <div class="w-full max-w-md glass-panel p-10 rounded-[35px]">
+            <div class="text-center mb-8">
+                <i class="fas fa-fish-symbol text-5xl text-[#00ffa3] mb-4"></i>
+                <h1 class="text-3xl font-extrabold tracking-tight">DarkFish <span class="text-[#00ffa3]">Pro</span></h1>
+            </div>
+
+            <div id="auth-forms" class="space-y-4">
+                <div id="signup-fields" class="space-y-4">
+                    <input type="text" id="user-name" placeholder="Full Name" class="w-full bg-white/5 p-4 rounded-xl outline-none border border-white/10 focus:border-[#00ffa3]">
+                </div>
+                <input type="email" id="user-email" placeholder="Email" class="w-full bg-white/5 p-4 rounded-xl outline-none border border-white/10 focus:border-[#00ffa3]">
+                <input type="password" id="user-pass" placeholder="Password" class="w-full bg-white/5 p-4 rounded-xl outline-none border border-white/10 focus:border-[#00ffa3]">
+                
+                <div class="flex gap-3">
+                    <button onclick="handleAuth('login')" class="flex-1 py-4 font-bold border border-white/10 rounded-xl hover:bg-white/5">Login</button>
+                    <button onclick="handleAuth('signup')" class="flex-1 py-4 font-bold btn-neon rounded-xl">Sign Up</button>
+                </div>
+
+                <div class="relative flex items-center py-4">
+                    <div class="flex-grow border-t border-white/10"></div>
+                    <span class="px-4 text-xs text-slate-500 font-bold uppercase">Or Continue With</span>
+                    <div class="flex-grow border-t border-white/10"></div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <button onclick="socialAuth('google')" class="py-3 bg-white/5 rounded-xl hover:bg-white/10 flex items-center justify-center gap-2">
+                        <i class="fab fa-google text-red-500"></i> Google
+                    </button>
+                    <button onclick="socialAuth('guest')" class="py-3 bg-white/5 rounded-xl hover:bg-white/10 flex items-center justify-center gap-2">
+                        <i class="fas fa-user-secret text-blue-400"></i> Guest
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="central-noti" class="glass-panel px-8 py-5 rounded-2xl shadow-2xl flex items-center gap-4">
+        <div class="w-10 h-10 bg-[#00ffa3] rounded-full flex items-center justify-center text-black">
+            <i class="fas fa-check"></i>
+        </div>
+        <div>
+            <p class="font-bold text-lg" id="noti-text">Message Sent!</p>
+            <p class="text-xs text-slate-400">Successfully delivered through P2P</p>
+        </div>
+    </div>
+
+    <div id="main-app" class="hidden flex h-screen w-full">
+        <div class="w-80 bg-[#080a0d] border-r border-white/5 flex flex-col">
+            <div class="p-8 flex items-center justify-between">
+                <div class="relative group cursor-pointer">
+                    <div id="pfp-circle" class="w-12 h-12 bg-gradient-to-tr from-[#00ffa3] to-blue-500 rounded-xl flex items-center justify-center font-bold text-xl text-black">?</div>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="addFriend()" class="icon-btn text-slate-400"><i class="fas fa-plus"></i></button>
+                    <button class="icon-btn text-slate-400"><i class="fas fa-ellipsis-v"></i></button>
+                </div>
+            </div>
+            
+            <div class="px-6 flex-1 overflow-y-auto" id="chat-list">
+                <p class="text-[10px] font-black uppercase text-slate-600 tracking-[3px] mb-4">Messages</p>
+                </div>
+        </div>
+
+        <div class="flex-1 flex flex-col bg-[#0b0d11]">
+            <header class="h-24 px-10 border-b border-white/5 flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                    <div id="header-pfp" class="w-10 h-10 bg-white/5 rounded-full flex items-center justify-center"><i class="fas fa-user"></i></div>
+                    <div>
+                        <h2 id="active-name" class="font-bold">Welcome</h2>
+                        <span class="text-[10px] text-slate-500 uppercase font-black">DarkFish Tunnel Active</span>
+                    </div>
+                </div>
+                <button onclick="copyID()" class="px-4 py-2 bg-white/5 rounded-lg text-[10px] font-bold hover:bg-white/10 transition">COPY ID 📋</button>
+            </header>
+
+            <div id="chat-window" class="flex-1 overflow-y-auto p-10 space-y-4 flex flex-col">
+                </div>
+
+            <div class="p-8">
+                <div class="glass-panel rounded-2xl p-2 flex items-center gap-3">
+                    <button class="w-12 h-12 text-slate-400 hover:text-white"><i class="fas fa-paperclip"></i></button>
+                    <input type="text" id="msg-input" placeholder="Type something dope..." class="flex-1 bg-transparent py-2 outline-none">
+                    <button onclick="send()" class="w-12 h-12 bg-[#00ffa3] text-black rounded-xl hover:scale-105 transition active:scale-95 flex items-center justify-center">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+
+        // Firebase Config (Keep same as before)
+        const firebaseConfig = { apiKey: "AIzaSyB5rJeUYeQi6yMrLJ7aaPoqxC6pvKXbUd4", authDomain: "darkfish-messenger-web.firebaseapp.com", projectId: "darkfish-messenger-web", storageBucket: "darkfish-messenger-web.firebasestorage.app", messagingSenderId: "965327641116", appId: "1:965327641116:web:2a324963abb1c00f489dd9" };
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+
+        let peer, conn, myUser = { name: "", id: "" };
+
+        // Auth Logic
+        window.handleAuth = async (type) => {
+            const email = document.getElementById('user-email').value;
+            const pass = document.getElementById('user-pass').value;
+            const nameInput = document.getElementById('user-name').value;
+
+            try {
+                if(type === 'signup') {
+                    await createUserWithEmailAndPassword(auth, email, pass);
+                    myUser.name = nameInput || "User";
+                } else {
+                    await signInWithEmailAndPassword(auth, email, pass);
+                    myUser.name = email.split('@')[0]; // Simple logic for login
+                }
+                startApp();
+            } catch(e) { alert(e.message); }
+        };
+
+        window.socialAuth = async (type) => {
+            if(type === 'google') {
+                const provider = new GoogleAuthProvider();
+                const res = await signInWithPopup(auth, provider);
+                myUser.name = res.user.displayName;
+            } else {
+                myUser.name = "Guest_" + Math.floor(Math.random()*1000);
+            }
+            startApp();
+        };
+
+        function startApp() {
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('main-app').classList.remove('hidden');
+            
+            peer = new Peer();
+            peer.on('open', id => {
+                myUser.id = id;
+                document.getElementById('pfp-circle').innerText = myUser.name[0].toUpperCase();
+            });
+
+            peer.on('connection', incoming => {
+                conn = incoming;
+                setupChat();
+            });
+        }
+
+        // Keyboard Event: Enter key
+        document.getElementById('msg-input').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') send();
+        });
+
+        window.send = () => {
+            const val = document.getElementById('msg-input').value;
+            if(val && conn) {
+                conn.send({ text: val, name: myUser.name });
+                append(val, 'me');
+                showNoti("Message Sent!");
+                document.getElementById('msg-input').value = '';
+            }
+        };
+
+        function append(text, type) {
+            const win = document.getElementById('chat-window');
+            const div = document.createElement('div');
+            div.className = `flex w-full ${type === 'me' ? 'justify-end' : 'justify-start'}`;
+            div.innerHTML = `<div class="${type === 'me' ? 'bubble-me' : 'bubble-you'} max-w-[70%] shadow-lg">${text}</div>`;
+            win.appendChild(div);
+            win.scrollTop = win.scrollHeight;
+        }
+
+        function showNoti(txt) {
+            const el = document.getElementById('central-noti');
+            document.getElementById('noti-text').innerText = txt;
+            el.classList.add('show');
+            setTimeout(() => el.classList.remove('show'), 2000);
+        }
+
+        window.addFriend = () => {
+            const id = prompt("Paste Friend's ID:");
+            if(id) {
+                conn = peer.connect(id);
+                setupChat();
+                showNoti("Connected to Peer!");
+            }
+        };
+
+        function setupChat() {
+            conn.on('open', () => {
+                document.getElementById('active-name').innerText = "Connected Peer";
+            });
+            conn.on('data', data => append(data.text, 'you'));
+        }
+
+        window.copyID = () => {
+            navigator.clipboard.writeText(myUser.id);
+            showNoti("ID Copied to Clipboard!");
+        };
+    </script>
+</body>
+</html>
